@@ -1,0 +1,39 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Django runtime data and generated files
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+staticfiles/
+media/
+celerybeat-schedule
+celerybeat.pid
+*.log
+
+# Environment settings and credentials (keep safe templates)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Editor and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

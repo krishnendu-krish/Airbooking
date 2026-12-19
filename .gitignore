@@ -1,24 +1,49 @@
-# Node dependencies and package manager logs
+# Python bytecode, tooling caches, and test reports
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Python environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local data, uploads, logs, and generated Django output
+*.sqlite3
+*.sqlite3-journal
+*.db
+staticfiles/
+media/
+celerybeat-schedule
+celerybeat.pid
+*.log
+
+# Node dependencies, caches, and generated builds
 node_modules/
+.vite/
+dist/
+build/
+coverage/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Bundled output and test artifacts
-dist/
-build/
-coverage/
-.vite/
-*.tsbuildinfo
-
-# Environment settings and credentials (keep safe templates)
+# Local environment files and credentials; retain safe templates
 .env
 .env.*
 !.env.example
 !.env.*.example
 
-# Editor and operating system files
+# Editors and operating systems
 .idea/
 .vscode/
 .DS_Store

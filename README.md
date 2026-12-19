@@ -1,158 +1,117 @@
 # AirBooking
 
-AirBooking is a full-stack flight booking assessment project. The React client uses the Django REST API for registration, approved-user login, live flight inventory, transactional bookings, trip history, status checks, and administrator workflows. It does not include mock flight or booking records.
+AirBooking is a full-stack flight booking application with a Django REST Framework API and a React single-page client. It demonstrates account approval, JWT authentication, flight search, transactional seat reservations, simulated payment, trip management, flight status reporting, and administrator workflows.
 
 ## Features
 
-- Email and password registration with a pending approval state; JWT login and refresh for approved accounts.
-- Flight search by airport, date, and availability, with details from backend inventory.
-- Seat selection, fare review, simulated payment, backend booking confirmation, My Trips, and booking cancellation with seat release.
-- Stored or AirLabs flight status, labeled so a stored fallback is not presented as live.
-- Admin registration review, flight creation/editing/status, and booking statistics.
-- Responsive layouts for home, account, traveller, and admin pages.
+- Email-based registration with administrator approval and JWT login/refresh.
+- Flight search by departure airport, arrival airport, date, and seat availability.
+- Flight details, seat selection, fare calculation, simulated payment, and booking confirmation.
+- My Trips, booking details, cancellation, and seat inventory restoration.
+- Admin dashboard for pending registrations, account management, flights, statuses, and booking statistics.
+- AirLabs flight-status integration when configured, with a clearly labeled stored-status fallback.
+- Celery activation-email task support.
 
-## Technology and structure
+## Technology
 
-- Backend: Python, Django 5.2, Django REST Framework, Simple JWT, SQLite, Celery, Redis, CORS headers, python-dotenv.
-- Frontend: React 18, Vite 6, Tailwind CSS 3, React Router 7, Axios, Lucide React.
+- **Backend:** Python 3.11+, Django, Django REST Framework, Simple JWT, SQLite, Celery, Redis, django-cors-headers, python-dotenv.
+- **Frontend:** Node.js 20+, React 18, Vite, React Router, Axios, Tailwind CSS, Lucide React.
+
+## Repository layout
 
 ```text
-airbooking.backend/
-  config/                 Settings, root URLs, WSGI/ASGI, Celery app
-  users/                  Email user, approval workflow, permissions, mail task
-  flights/                Flight model, APIs, status provider, admin
-  bookings/               Booking model, atomic reservation, stats
-airbooking.frontend/
-  src/components/         Shared forms, buttons, layouts, navigation
-  src/context/            User session and auth state
-  src/pages/auth/         Login, registration, approval screens
-  src/pages/user/         Search, booking, trips, status, profile
-  src/pages/admin/        Review, flight management, reports
-  src/services/           Axios client and endpoint functions
-  src/routes/             Role-protected route wrapper
+Airbooking/
+├── backend/                 Django project and API
+│   ├── config/
+│   ├── users/
+│   ├── flights/
+│   ├── bookings/
+│   ├── requirements.txt
+│   └── manage.py
+├── frontend/                React/Vite application
+│   ├── src/
+│   ├── package.json
+│   └── package-lock.json
+├── .gitignore
+└── README.md
 ```
 
-The backend setup is also documented in [airbooking.backend/README.md](../airbooking.backend/README.md).
+## Setup
 
-## Assignment contact
+Open two terminals from the repository root.
 
-YUAI Soft Solutions Pvt. Ltd. — [yuaisoftsolutions@gmail.com](mailto:yuaisoftsolutions@gmail.com), [yuaisoftsolutions.com](https://www.yuaisoftsolutions.com/). The assignment PDF lists the office at Floor 3, Tower 2, Alfa Horizon, Room No. 3M, Vallarpadam, Kochi, Kerala 682504.
+### 1. Configure and run the backend
 
-## Admin credentials for testing
-
-No shared administrator username or password is stored in the repository. For local testing, create an administrator with `python manage.py createsuperuser` in the backend directory and use the email and password entered in that command. This avoids shipping a reusable privileged credential.
-
-## Requirements
-
-- Python 3.11 or newer.
-- Node.js 20 or newer and npm.
-- Redis for Celery activation-email delivery. The default email backend prints mail to the Django console.
-- Optional AirLabs API key for external flight-status data.
-
-## Configure and run
-
-### Backend
-
-In one PowerShell terminal:
+Create and activate a virtual environment, install dependencies, configure the environment, apply migrations, and create an administrator account:
 
 ```powershell
-cd D:\airbooking.backend
+cd backend
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 Copy-Item .env.example .env
-```
-
-Set a unique `DJANGO_SECRET_KEY` in `.env`. The development example uses `DJANGO_DEBUG=True`; use `False` and a real secret outside local development. Add `http://localhost:5173` or `http://127.0.0.1:5173` to `CORS_ALLOWED_ORIGINS` if the frontend uses a different host. For live flight status, set `AIRLABS_API_KEY`.
-
-Then apply the database migrations and create the first administrator:
-
-```powershell
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-SQLite is the initial database at `airbooking.backend/db.sqlite3`. Apply future migrations with `python manage.py migrate`; generate model migrations with `python manage.py makemigrations`.
+The API will be available at `http://127.0.0.1:8000/`. The default email backend writes messages to the Django console. New registrations are pending until approved by an administrator.
 
-### Redis and Celery
+### 2. Configure and run the frontend
 
-Run a Redis server using the `REDIS_URL` in `.env`. In another PowerShell terminal, activate the same virtual environment and start a worker:
-
-```powershell
-cd D:\airbooking.backend
-.\.venv\Scripts\Activate.ps1
-celery -A config worker -l info
-```
-
-Without Redis and the worker, approval emails cannot be delivered. AirLabs credentials are optional; without them the status API returns the stored flight status with `source: "stored"` and `live: false`.
-
-### Frontend
-
-In a separate terminal:
+In a second terminal, from the repository root:
 
 ```powershell
-cd D:\airbooking.frontend
-Copy-Item .env.example .env
+cd frontend
 npm install
+Copy-Item .env.example .env
 npm run dev
 ```
 
-`VITE_API_BASE_URL` defaults to `http://127.0.0.1:8000`. Set it in `.env` if Django runs elsewhere. Vite normally serves the app at `http://localhost:5173`.
+Vite prints the frontend URL, usually `http://localhost:5173/`. The frontend's `VITE_API_BASE_URL` defaults to `http://127.0.0.1:8000`.
 
-## API endpoints
+## Environment configuration
 
-JWT-protected routes use `Authorization: Bearer <access>`. Login fields are `email` and `password`; registration fields are `full_name`, `email`, and `password`. Django REST Framework list endpoints are paginated, and the frontend reads all result pages.
+`backend/.env.example` and `frontend/.env.example` are safe configuration templates. Copy each to `.env` locally and set values for your environment. Never commit `.env` files, production secrets, passwords, API credentials, or tokens.
 
-| Method | Endpoint | Access / purpose |
-|---|---|---|
-| POST | `/api/auth/register/` | Public registration; new user is pending |
-| POST | `/api/auth/login/` | Public login; returns access and refresh tokens |
-| POST | `/api/auth/token/refresh/` | Refresh token; account must remain approved |
-| GET | `/api/auth/profile/` | Approved authenticated profile |
-| GET | `/api/flights/search/` | Approved user; optional `departure_airport`, `arrival_airport`, `date`, `available` |
-| GET | `/api/flights/{id}/` | Approved user; flight detail |
-| GET | `/api/flights/{id}/status/` | Approved user; external status or labeled stored fallback |
-| POST | `/api/bookings/` | Approved user; body `flight_id`, `seats` |
-| GET | `/api/bookings/` | Approved user; own bookings |
-| GET / PUT / PATCH / DELETE | `/api/bookings/{id}/` | Approved user; own booking only; update seats or cancel and release inventory |
-| GET | `/api/admin/users/pending/` | Admin; pending registrations |
-| GET | `/api/admin/users/?approval_status=PENDING\|APPROVED\|REJECTED` | Admin; user directory filtered by approval state |
-| GET / PUT / PATCH / DELETE | `/api/admin/users/{id}/` | Admin; inspect/change account state or delete unbooked accounts |
-| POST | `/api/admin/users/{id}/approve/` | Admin; approve and queue activation email; response reports queue state |
-| POST | `/api/admin/users/{id}/reject/` | Admin; reject registration |
-| GET / POST | `/api/admin/flights/` | Admin; list or create flights |
-| GET / PUT / PATCH / DELETE | `/api/admin/flights/{id}/` | Admin; inspect/edit flights or delete unbooked flights |
-| PUT | `/api/admin/flights/{id}/status/` | Admin; update status |
-| GET | `/api/admin/bookings/stats/` | Admin; booking counts and paid value |
+Backend settings include:
 
-The required task endpoints retain their paths and methods. The admin user directory uses the additional backend list and account-state endpoints documented above; the dedicated pending, approve, and reject endpoints remain in place. Django admin remains available at `/admin/` as well.
+- `DJANGO_SECRET_KEY`: use a unique, long random value outside local development.
+- `DJANGO_DEBUG` and `DJANGO_ALLOWED_HOSTS`: set appropriately for the environment.
+- `CORS_ALLOWED_ORIGINS`: include the frontend origin when it differs from the defaults.
+- `REDIS_URL`, `EMAIL_BACKEND`, and `DEFAULT_FROM_EMAIL`: configure Celery and email delivery.
+- `AIRLABS_API_KEY`: optional; enables provider-backed flight status.
 
-## Testing and checks
-
-Backend:
+Redis and a Celery worker are needed for asynchronous activation-email delivery. Start a worker from `backend/` with:
 
 ```powershell
-cd D:\airbooking.backend
-.\.venv\Scripts\Activate.ps1
+celery -A config worker -l info
+```
+
+The payment flow is simulated and does not charge a real payment method. Without a configured AirLabs key, status responses use stored flight status and identify it as a fallback.
+
+## Tests and production build
+
+Backend checks from `backend/`:
+
+```powershell
 python manage.py check
-python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-Frontend:
+Frontend build from `frontend/`:
 
 ```powershell
-cd D:\airbooking.frontend
 npm run build
-npm audit
 ```
 
-The backend tests cover registration and approval states, email task behavior, JWT refresh revocation, CORS, flight filtering/status, booking ownership and seat limits, admin permissions, simultaneous booking attempts, user administration, and statistics. The frontend has a production-build check; visual browser and full live API journey testing require a running browser and backend service.
+The frontend requirement audit is in [`frontend/AIRBOOKING_REQUIREMENT_VERIFICATION.md`](frontend/AIRBOOKING_REQUIREMENT_VERIFICATION.md).
 
-## Known integration limits
+## API overview
 
-- Live AirLabs data requires a key; real email delivery requires Redis, a Celery worker, and an email backend configuration.
-- The payment step is simulated. It creates no real charge; the backend confirms the booking after its booking endpoint succeeds.
-- There is no shared demo administrator credential. Create one locally with `createsuperuser`; submission reviewers need credentials provided through an appropriate private channel if they need access to a running deployment.
+The API is rooted at `/api/`. Main routes include authentication (`/api/auth/`), flight search and details (`/api/flights/`), bookings (`/api/bookings/`), and administrator management (`/api/admin/`). See the endpoint tables in [`backend/README.md`](backend/README.md) for methods, request fields, and access requirements.
+
+## Security and generated files
+
+The root `.gitignore` excludes local environment files, databases, virtual environments, Python caches, Node dependencies, build output, and editor/OS artifacts. Keep the supplied `.env.example` templates, but put all real credentials in local environment files or a secret manager.
